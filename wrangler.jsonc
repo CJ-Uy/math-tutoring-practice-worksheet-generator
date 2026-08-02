@@ -1,0 +1,16 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "practice-operations",
+  "account_id": "8527ec1369d46f55304a6f59ab5356e4",
+  "compatibility_date": "2026-08-03",
+  "assets": {
+    "directory": "build",
+    "not_found_handling": "single-page-application"
+  },
+  "routes": [
+    {
+      "pattern": "practice-operations.cjuy.dev",
+      "custom_domain": true
+    }
+  ]
+}
