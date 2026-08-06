@@ -42,6 +42,10 @@ function randomInt(rng: RandomSource, minimum: number, maximum: number): number 
   return Math.floor(rng() * (high - low + 1)) + low;
 }
 
+function maybeNegative(value: number, settings: WorksheetSettings, rng: RandomSource): number {
+  return settings.allowNegative && value !== 0 && rng() < 0.5 ? -value : value;
+}
+
 function shuffled<T>(items: T[], rng: RandomSource): T[] {
   const copy = [...items];
 
@@ -88,6 +92,9 @@ function createAddition(settings: WorksheetSettings, rng: RandomSource): Omit<Pr
     }
   }
 
+  left = maybeNegative(left, settings, rng);
+  right = maybeNegative(right, settings, rng);
+
   return {
     operation: 'addition',
     left,
@@ -117,11 +124,14 @@ function createSubtraction(settings: WorksheetSettings, rng: RandomSource): Omit
   const bottom = Math.min(first, second);
   const negative = settings.allowNegative && rng() < 0.35;
 
+  const left = maybeNegative(negative ? bottom : top, settings, rng);
+  const right = maybeNegative(negative ? top : bottom, settings, rng);
+
   return {
     operation: 'subtraction',
-    left: negative ? bottom : top,
-    right: negative ? top : bottom,
-    answer: negative ? bottom - top : top - bottom
+    left,
+    right,
+    answer: left - right
   };
 }
 
@@ -132,11 +142,14 @@ function createMultiplication(settings: WorksheetSettings, rng: RandomSource): O
   const left = randomInt(rng, leftMinimum, leftMaximum);
   const right = randomInt(rng, rightMinimum, rightMaximum);
 
+  const signedLeft = maybeNegative(left, settings, rng);
+  const signedRight = maybeNegative(right, settings, rng);
+
   return {
     operation: 'multiplication',
-    left,
-    right,
-    answer: left * right
+    left: signedLeft,
+    right: signedRight,
+    answer: signedLeft * signedRight
   };
 }
 
@@ -180,11 +193,14 @@ function createDivision(
       };
     }
 
+    const signedRight = requireRemainder ? right : maybeNegative(right, settings, rng);
+    const signedAnswer = requireRemainder ? answer : maybeNegative(answer, settings, rng);
+
     return {
       operation: 'division',
-      left: right * answer,
-      right,
-      answer
+      left: signedRight * signedAnswer,
+      right: signedRight,
+      answer: signedAnswer
     };
   }
 

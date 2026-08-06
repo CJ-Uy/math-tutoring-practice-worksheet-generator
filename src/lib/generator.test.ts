@@ -96,6 +96,30 @@ describe('worksheet generation', () => {
     }
   });
 
+  it('can include negative numbers in every operation type', () => {
+    for (const operation of ['addition', 'subtraction', 'multiplication', 'division'] as const) {
+      const worksheet = buildWorksheet(
+        settings({
+          allowNegative: true,
+          remainderPercent: 0,
+          weights: {
+            addition: operation === 'addition' ? 100 : 0,
+            subtraction: operation === 'subtraction' ? 100 : 0,
+            multiplication: operation === 'multiplication' ? 100 : 0,
+            division: operation === 'division' ? 100 : 0
+          }
+        }),
+        20260806
+      );
+
+      expect(
+        worksheet.problems.some(
+          (problem) => problem.left < 0 || problem.right < 0 || problem.answer < 0
+        )
+      ).toBe(true);
+    }
+  });
+
   it('increases the dividend before increasing the divisor', () => {
     const levelThree = buildWorksheet(
       settings({

@@ -451,8 +451,8 @@
 
             <label class="toggle-row">
               <span>
-                <strong>Allow negative answers</strong>
-                <small>Use negative results in some subtraction questions.</small>
+                <strong>Allow negative numbers</strong>
+                <small>Use negative operands across addition, subtraction, multiplication, and exact division.</small>
               </span>
               <input type="checkbox" bind:checked={settings.allowNegative} />
               <i aria-hidden="true"></i>
